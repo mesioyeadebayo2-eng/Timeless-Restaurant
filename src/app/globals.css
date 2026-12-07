@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-void: #010200;
+  --bg-surface: #090808;
+  --bg-surface-elevated: #121010;
+  --ink-primary: #f8f2f2;
+  --ink-pure: #ffffff;
+  --ink-secondary: #c7c7c7;
+  --ink-muted: rgba(255, 255, 255, 0.56);
+  --accent-crimson: #a40b07;
+  --accent-vermilion: #f4161c;
+  --accent-bright: #f30029;
+  --accent-gold: #fdd835;
+  --border-subtle: rgba(255, 255, 255, 0.11);
+  --border-accent: rgba(164, 11, 7, 0.55);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-void);
+  --color-foreground: var(--ink-primary);
+  --color-surface: var(--bg-surface);
+  --color-crimson: var(--accent-crimson);
+  --color-vermilion: var(--accent-vermilion);
+  --color-gold: var(--accent-gold);
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  --font-stamp: var(--font-koulen), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--accent-crimson);
+  color: #ffffff;
+}
+
+/* Editorial typography helpers */
+.font-display {
+  font-family: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-stamp {
+  font-family: var(--font-koulen), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+/* Marquee animation for Sora-style Tonight / Service Band */
+@keyframes timeless-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: timeless-marquee 32s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle gallery scrollbar hiding */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee {
+    animation: none;
+  }
 }
