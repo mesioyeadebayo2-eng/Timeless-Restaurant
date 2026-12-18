@@ -10,20 +10,32 @@ import {
 } from "@/lib/validation";
 
 const TIME_SLOTS = [
-  "08:30",
-  "09:30",
-  "10:30",
-  "11:30",
-  "12:30",
-  "13:30",
-  "14:30",
-  "15:30",
-  "16:30",
-  "17:30",
+  "00:00",
+  "01:00",
+  "02:00",
+  "03:00",
+  "04:00",
+  "05:00",
+  "06:00",
+  "07:00",
+  "08:00",
+  "09:00",
+  "10:00",
+  "11:00",
+  "12:00",
+  "13:00",
+  "14:00",
+  "15:00",
+  "16:00",
+  "17:00",
+  "18:00",
   "18:30",
+  "19:00",
   "19:30",
-  "20:30",
+  "20:00",
   "21:00",
+  "22:00",
+  "23:00",
 ];
 
 interface ApiResult {
@@ -102,7 +114,7 @@ export function ReservationForm() {
         ok: false,
         emailSent: false,
         message:
-          "Network error while submitting your request. Please check your connection or call +234 916 742 5158.",
+          "Network error while submitting your request. Please check your connection or use Call Us below.",
       });
     } finally {
       setSubmitting(false);
@@ -115,8 +127,8 @@ export function ReservationForm() {
         <strong className="uppercase tracking-[0.12em] text-[#fdd835]">
           Request Notice:
         </strong>{" "}
-        Submitting this form sends a <strong>reservation request</strong>. Your table is not
-        confirmed until TIMELESS RESTAURANT replies or contacts you on {RESTAURANT.phoneDisplay}.
+        Submitting this form sends a <strong>reservation request</strong> via email. Your
+        table is not confirmed until TIMELESS RESTAURANT replies or contacts you.
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -170,7 +182,7 @@ export function ReservationForm() {
             autoComplete="tel"
             value={form.phone}
             onChange={(e) => updateField("phone", e.target.value)}
-            placeholder="+234 ..."
+            placeholder="0803 000 0000"
             aria-invalid={Boolean(errors.phone)}
             className="w-full border border-white/15 bg-[#010200] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#f4161c] focus:outline-none"
           />
@@ -237,7 +249,7 @@ export function ReservationForm() {
             ))}
           </select>
           <p className="mt-1 text-[11px] text-white/50">
-            Note: Thu &amp; Sun open at 10:00 AM; other days open at 8:00 AM.
+            TIMELESS RESTAURANT is open 24 hours everyday (Monday – Sunday).
           </p>
           {errors.time && <p className="mt-1 text-xs text-[#f4161c]">{errors.time}</p>}
         </div>
@@ -253,28 +265,21 @@ export function ReservationForm() {
           rows={4}
           value={form.message}
           onChange={(e) => updateField("message", e.target.value)}
-          placeholder="Seating preference, celebration note, dietary allergies, or timing details..."
+          placeholder="Seating preference, celebration note, or timing details..."
           aria-invalid={Boolean(errors.message)}
           className="w-full border border-white/15 bg-[#010200] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#f4161c] focus:outline-none"
         />
         {errors.message && <p className="mt-1.5 text-xs text-[#f4161c]">{errors.message}</p>}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
           disabled={submitting}
           className="inline-flex items-center justify-center border border-[#f4161c] bg-[#a40b07] px-7 py-3.5 text-sm font-medium tracking-[0.02em] text-white transition-colors hover:bg-[#f4161c] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitting ? "Submitting request..." : "Send reservation request"}
+          {submitting ? "Submitting request..." : "Send Reservations"}
         </button>
-
-        <a
-          href={RESTAURANT.phoneHref}
-          className="text-xs uppercase tracking-[0.12em] text-[#c7c7c7] underline decoration-white/25 underline-offset-4 hover:text-white"
-        >
-          Or call {RESTAURANT.phoneDisplay}
-        </a>
       </div>
 
       {result && (
@@ -290,9 +295,9 @@ export function ReservationForm() {
         >
           <p className="font-medium">
             {result.mode === "prototype"
-              ? "Prototype Validation Passed — Email Not Sent Yet"
+              ? "Reservation Request Validated — Email Setup Pending"
               : result.ok
-              ? "Reservation Request Submitted"
+              ? "Reservation Request Sent by Email"
               : "Submission Issue"}
           </p>
           <p className="mt-1.5 text-[#c7c7c7]">{result.message}</p>
@@ -301,21 +306,13 @@ export function ReservationForm() {
               Reference: {result.referenceId}
             </p>
           )}
-          {result.mode === "prototype" && (
+          {(!result.ok || result.mode === "prototype") && (
             <div className="mt-4 flex flex-wrap gap-3">
               <a
                 href={RESTAURANT.phoneHref}
                 className="border border-white/25 bg-[#010200] px-4 py-2 text-xs uppercase tracking-[0.1em] text-white hover:border-white"
               >
-                Call {RESTAURANT.phoneDisplay}
-              </a>
-              <a
-                href={RESTAURANT.whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="border border-white/25 bg-[#010200] px-4 py-2 text-xs uppercase tracking-[0.1em] text-white hover:border-white"
-              >
-                Message on WhatsApp ↗
+                Call Us
               </a>
             </div>
           )}

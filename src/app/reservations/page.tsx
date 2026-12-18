@@ -3,11 +3,18 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ReservationForm } from "@/components/ReservationForm";
 import { RESTAURANT } from "@/data/restaurant";
+import { getCanonicalUrl } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
-  title: "Reservations",
+  title: "Table Reservations",
   description:
-    "Request a table at TIMELESS RESTAURANT in Monyashau Community, Jagun Onilo, Osogbo. Reservations are confirmed by our team.",
+    "Request a table at TIMELESS RESTAURANT in Monyashau Community, Jagun Onilo, Osogbo. Open 24 hours everyday — reservations are confirmed by our team.",
+  alternates: { canonical: getCanonicalUrl("/reservations") },
+  openGraph: {
+    title: "Table Reservations | TIMELESS RESTAURANT Osogbo",
+    description: "Book a dining table at TIMELESS RESTAURANT in Osogbo, Osun State.",
+    url: getCanonicalUrl("/reservations"),
+  },
 };
 
 export default function ReservationsPage() {
@@ -17,7 +24,7 @@ export default function ReservationsPage() {
 
       <header className="mb-12 border-b border-white/10 pb-10">
         <p className="eyebrow mb-3">{RESTAURANT.openingHoursSummary}</p>
-        <h1 className="font-display text-5xl font-extrabold leading-[0.95] text-[#f8f2f2] sm:text-6xl lg:text-[72px]">
+        <h1 className="font-display text-5xl font-bold leading-[0.98] text-[#f8f2f2] sm:text-6xl lg:text-[72px]">
           Reserve a table
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#c7c7c7] sm:text-lg">
@@ -57,15 +64,15 @@ export default function ReservationsPage() {
             <div className="mt-6 flex flex-wrap gap-3">
               <a
                 href={RESTAURANT.phoneHref}
-                className="border border-white/20 px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-white hover:border-[#f4161c]"
+                className="border border-white/20 bg-[#010200] px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-white hover:border-[#f4161c]"
               >
-                Call {RESTAURANT.phoneDisplay}
+                Call Us
               </a>
               <a
                 href={RESTAURANT.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="border border-white/20 px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-white hover:border-[#f4161c]"
+                className="border border-white/20 bg-[#010200] px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-white hover:border-white/50"
               >
                 Directions ↗
               </a>
@@ -73,10 +80,10 @@ export default function ReservationsPage() {
           </div>
 
           <div className="border border-white/10 bg-[#090808] p-6 sm:p-8">
-            <p className="eyebrow mb-2">Planning ahead?</p>
+            <p className="eyebrow mb-2">Ordering food instead?</p>
             <p className="text-sm leading-relaxed text-[#c7c7c7]">
-              Browse our full menu of rice dishes, pepper stew, burgers, shawarma, small chops,
-              and drinks before your visit.
+              Browse our full menu of Rice, Swallow, Soups, Proteins, Snacks, Sides &amp;
+              Combos, and Shawarma and add meals straight to your cart.
             </p>
             <Link
               href="/menu"

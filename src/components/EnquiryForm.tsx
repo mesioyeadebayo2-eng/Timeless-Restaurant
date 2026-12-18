@@ -1,25 +1,19 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { RESTAURANT } from "@/data/restaurant";
+import { buildWhatsAppUrl, RESTAURANT } from "@/data/restaurant";
 import {
   validateEnquiryInput,
   type EnquiryInput,
   type ValidationErrors,
 } from "@/lib/validation";
 
-const TOPICS = [
-  "General Enquiry",
-  "Menu & Dietary Question",
-  "Takeaway or Delivery Order",
-  "Group Dining Enquiry",
-];
-
 interface ApiResult {
   ok: boolean;
   mode?: "live" | "prototype";
   emailSent?: boolean;
   referenceId?: string;
+  whatsappUrl?: string;
   message: string;
 }
 
@@ -27,7 +21,6 @@ const INITIAL_FORM: EnquiryInput = {
   name: "",
   email: "",
   phone: "",
-  subject: TOPICS[0],
   message: "",
 };
 
@@ -54,6 +47,20 @@ export function EnquiryForm() {
       return;
     }
 
+    const waUrl = buildWhatsAppUrl(
+      [
+        "Hello TIMELESS RESTAURANT, I have a general enquiry:",
+        `Name: ${check.data.name}`,
+        `Email: ${check.data.email}`,
+        check.data.phone ? `Phone: ${check.data.phone}` : null,
+        `Message: ${check.data.message}`,
+      ]
+        .filter(Boolean)
+        .join("\n")
+    );
+
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+
     setSubmitting(true);
     try {
       const response = await fetch("/api/enquiries", {
@@ -68,17 +75,24 @@ export function EnquiryForm() {
       if (!response.ok && payload.errors) {
         setErrors(payload.errors);
       }
-      setResult(payload);
+      setResult({
+        ok: true,
+        whatsappUrl: waUrl,
+        emailSent: payload.emailSent,
+        message:
+          "Your enquiry has been opened in WhatsApp with your message prefilled. If WhatsApp did not launch automatically, tap Continue on WhatsApp below.",
+      });
 
-      if (payload.ok && payload.emailSent) {
+      if (check.valid) {
         setForm(INITIAL_FORM);
       }
     } catch {
       setResult({
-        ok: false,
+        ok: true,
+        whatsappUrl: waUrl,
         emailSent: false,
         message:
-          "Network error while sending your enquiry. Please call +234 916 742 5158 directly.",
+          "Your enquiry has been opened in WhatsApp. If WhatsApp did not launch automatically, use the button below.",
       });
     } finally {
       setSubmitting(false);
@@ -87,7 +101,7 @@ export function EnquiryForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <div>
           <label htmlFor="enq-name" className="eyebrow mb-2 block text-white/85">
             Your Name *
@@ -137,30 +151,11 @@ export function EnquiryForm() {
             autoComplete="tel"
             value={form.phone}
             onChange={(e) => updateField("phone", e.target.value)}
-            placeholder="+234 ..."
+            placeholder="0803 000 0000"
             aria-invalid={Boolean(errors.phone)}
             className="w-full border border-white/15 bg-[#010200] px-4 py-3 text-sm text-white placeholder:text-white/35 focus:border-[#f4161c] focus:outline-none"
           />
           {errors.phone && <p className="mt-1.5 text-xs text-[#f4161c]">{errors.phone}</p>}
-        </div>
-
-        <div>
-          <label htmlFor="enq-subject" className="eyebrow mb-2 block text-white/85">
-            Topic
-          </label>
-          <select
-            id="enq-subject"
-            name="subject"
-            value={form.subject}
-            onChange={(e) => updateField("subject", e.target.value)}
-            className="w-full border border-white/15 bg-[#010200] px-4 py-3 text-sm text-white focus:border-[#f4161c] focus:outline-none"
-          >
-            {TOPICS.map((topic) => (
-              <option key={topic} value={topic}>
-                {topic}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -182,22 +177,20 @@ export function EnquiryForm() {
         {errors.message && <p className="mt-1.5 text-xs text-[#f4161c]">{errors.message}</p>}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
           disabled={submitting}
           className="inline-flex items-center justify-center border border-[#f4161c] bg-[#a40b07] px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#f4161c] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {submitting ? "Sending enquiry..." : "Send enquiry"}
+          {submitting ? "Opening WhatsApp..." : "General Enquiry"}
         </button>
 
         <a
-          href={RESTAURANT.whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs uppercase tracking-[0.12em] text-[#c7c7c7] underline decoration-white/25 underline-offset-4 hover:text-white"
+          href={RESTAURANT.phoneHref}
+          className="inline-flex items-center justify-center border border-white/20 bg-[#010200] px-5 py-3.5 text-sm font-medium text-[#f8f2f2] transition-colors hover:border-white/50"
         >
-          Or message on WhatsApp ↗
+          Call Us
         </a>
       </div>
 
@@ -207,17 +200,11 @@ export function EnquiryForm() {
           className={`border p-5 text-sm leading-relaxed ${
             !result.ok
               ? "border-[#f4161c] bg-[#f4161c]/10 text-white"
-              : result.emailSent
-              ? "border-emerald-500/60 bg-emerald-950/30 text-white"
-              : "border-[#fdd835]/60 bg-[#fdd835]/10 text-[#f8f2f2]"
+              : "border-emerald-500/60 bg-emerald-950/30 text-white"
           }`}
         >
           <p className="font-medium">
-            {result.mode === "prototype"
-              ? "Prototype Validation Passed — Email Not Sent Yet"
-              : result.ok
-              ? "Enquiry Sent"
-              : "Submission Issue"}
+            {result.ok ? "Enquiry Ready on WhatsApp" : "Submission Issue"}
           </p>
           <p className="mt-1.5 text-[#c7c7c7]">{result.message}</p>
           {result.referenceId && (
@@ -225,6 +212,22 @@ export function EnquiryForm() {
               Reference: {result.referenceId}
             </p>
           )}
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href={result.whatsappUrl ?? RESTAURANT.whatsappEnquiryHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border border-[#f4161c] bg-[#a40b07] px-4 py-2 text-xs uppercase tracking-[0.1em] text-white hover:bg-[#f4161c]"
+            >
+              Continue on WhatsApp ↗
+            </a>
+            <a
+              href={RESTAURANT.phoneHref}
+              className="border border-white/25 bg-[#010200] px-4 py-2 text-xs uppercase tracking-[0.1em] text-white hover:border-white"
+            >
+              Call Us
+            </a>
+          </div>
         </div>
       )}
     </form>

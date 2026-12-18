@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GALLERY_PHOTOS } from "@/data/restaurant";
 
-const CATEGORIES = ["All", ...Array.from(new Set(GALLERY_PHOTOS.map((p) => p.category)))];
+const CATEGORIES = [
+  "All",
+  ...Array.from(new Set(GALLERY_PHOTOS.map((p) => p.category))),
+];
 
 export function GalleryGrid() {
   const [filter, setFilter] = useState("All");
@@ -78,7 +81,7 @@ export function GalleryGrid() {
             key={photo.id}
             type="button"
             onClick={() => setActiveIndex(idx)}
-            className="group relative aspect-[4/5] overflow-hidden border border-white/10 bg-[#090808] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4161c]"
+            className="group relative aspect-[4/3] overflow-hidden border border-white/10 bg-[#090808] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4161c]"
           >
             <Image
               src={photo.src}
@@ -88,32 +91,29 @@ export function GalleryGrid() {
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-6">
+            <div className="absolute inset-x-0 bottom-0 p-5">
               <p className="eyebrow text-[#fdd835]">{photo.category}</p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-white">
+              <h2 className="mt-1 font-display text-xl font-bold text-white">
                 {photo.title}
               </h2>
-              <p className="mt-2 text-xs text-white/75">{photo.alt}</p>
             </div>
           </button>
         ))}
       </div>
 
-      {/* Honest photography note */}
+      {/* Honest status bar */}
       <div className="mt-12 flex flex-col justify-between gap-4 border border-white/10 bg-[#090808] p-6 sm:flex-row sm:items-center">
         <p className="text-sm text-[#c7c7c7]">
-          Showing {GALLERY_PHOTOS.length} curated dish photographs. Interior, signage, and
-          additional kitchen photography can be added as soon as provided by TIMELESS RESTAURANT.
+          Showing all {GALLERY_PHOTOS.length} verified dish photographs across our menu.
         </p>
         <Link
           href="/menu"
-          className="shrink-0 border border-white/20 px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-white transition-colors hover:border-[#f4161c]"
+          className="shrink-0 border border-[#f4161c] bg-[#a40b07] px-5 py-2.5 text-xs uppercase tracking-[0.12em] text-white hover:bg-[#f4161c]"
         >
-          View full menu →
+          Browse full menu →
         </Link>
       </div>
 
-      {/* Lightbox Modal */}
       {activePhoto && activeIndex !== null && (
         <div
           role="dialog"

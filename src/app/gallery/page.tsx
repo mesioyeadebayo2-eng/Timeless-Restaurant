@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { GalleryGrid } from "@/components/GalleryGrid";
+import { getCanonicalUrl } from "@/lib/siteConfig";
 
 export const metadata: Metadata = {
-  title: "Gallery",
+  title: "Food Gallery",
   description:
-    "Food photography showcase from TIMELESS RESTAURANT in Osogbo — pepper stew, small chops platters, burgers, shawarma, and yogurt parfaits.",
+    "Food photography from TIMELESS RESTAURANT in Osogbo — Jollof Rice, Fried Rice, Swallow, Soups, Proteins, Snacks, Student Combo & Shawarma.",
+  alternates: { canonical: getCanonicalUrl("/gallery") },
+  openGraph: {
+    title: "Food Gallery | TIMELESS RESTAURANT Osogbo",
+    description: "Inspect dishes served fresh at TIMELESS RESTAURANT in Osogbo, Osun State.",
+    url: getCanonicalUrl("/gallery"),
+  },
 };
 
 export default function GalleryPage() {

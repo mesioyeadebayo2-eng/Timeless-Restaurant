@@ -1,8 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Jost, Oswald, Plus_Jakarta_Sans } from "next/font/google";
-import { Footer } from "@/components/Footer";
-import { Navbar } from "@/components/Navbar";
-import { RESTAURANT } from "@/data/restaurant";
+import { CartProvider } from "@/components/CartProvider";
+import { SiteChrome } from "@/components/SiteChrome";
+import { MENU_ITEMS, MENU_CATEGORIES, RESTAURANT } from "@/data/restaurant";
+import {
+  getGoogleSiteVerification,
+  getSiteUrl,
+  shouldAllowIndexing,
+} from "@/lib/siteConfig";
 import "./globals.css";
 
 const jost = Jost({
@@ -23,40 +28,101 @@ const oswald = Oswald({
   weight: ["500", "600"],
 });
 
+const SITE_URL = getSiteUrl();
+const ALLOW_INDEXING = shouldAllowIndexing();
+const GOOGLE_VERIFICATION = getGoogleSiteVerification();
+
+export const viewport: Viewport = {
+  themeColor: "#010200",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
+  manifest: "/manifest.webmanifest",
   title: {
-    default: "TIMELESS RESTAURANT | Dining, Takeaway & Delivery in Osogbo",
-    template: "%s | TIMELESS RESTAURANT",
+    default: "TIMELESS RESTAURANT | Nigerian Food, Swallow & Grill in Osogbo",
+    template: "%s | TIMELESS RESTAURANT Osogbo",
   },
   description:
-    "TIMELESS RESTAURANT in Monyashau Community, Jagun Onilo, Osogbo, Osun State. Explore our Nigerian dishes, pepper stew, small chops, burgers, shawarma, pastries, and request a table.",
+    "TIMELESS RESTAURANT in Monyashau Community, Jagun Onilo, Osogbo, Osun State — open 24 hours everyday. Order Nigerian Jollof Rice, Fried Rice, Swallow, Soups, Proteins, Snacks, Student Combo & Shawarma for dine-in, pickup or local delivery.",
   keywords: [
     "TIMELESS RESTAURANT",
     "Timeless Restaurant Osogbo",
-    "Osogbo restaurant",
-    "Monyashau Community restaurant",
+    "Best restaurants in Osogbo",
+    "Restaurants in Osogbo",
+    "Nigerian restaurants in Osogbo",
+    "Food delivery in Osogbo",
+    "Where to eat in Osogbo",
+    "Best places to eat in Osun State",
+    "Nigerian food near me",
+    "Monyashau Community Osogbo restaurant",
     "Jagun Onilo Osogbo food",
-    "Nigerian food Osogbo",
   ],
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/icon-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "TIMELESS",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
-    title: "TIMELESS RESTAURANT — Osogbo, Osun State",
+    title: "TIMELESS RESTAURANT — Nigerian Dining & 24/7 Ordering in Osogbo",
     description:
-      "Dine-in, takeaway, and local delivery in Monyashau Community, Jagun Onilo, Osogbo. View the menu, food gallery, directions, and request a table.",
+      "Freshly prepared Jollof Rice, Fried Rice, Swallow, Soups, Proteins, Snacks & Shawarma in Monyashau Community, Jagun Onilo, Osogbo.",
+    url: SITE_URL,
     type: "website",
     locale: "en_NG",
+    siteName: "TIMELESS RESTAURANT",
+    images: [
+      {
+        url: "/images/dishes/jollof-rice.jpg",
+        width: 1200,
+        height: 900,
+        alt: "Nigerian Jollof Rice from TIMELESS RESTAURANT in Osogbo",
+      },
+    ],
   },
-  robots: {
-    index: true,
-    follow: true,
+  twitter: {
+    card: "summary_large_image",
+    title: "TIMELESS RESTAURANT — Nigerian Dining & Food Ordering in Osogbo",
+    description:
+      "Open 24 hours everyday in Monyashau Community, Osogbo. Browse Rice, Swallow, Soups, Proteins, Snacks & Shawarma.",
+    images: ["/images/dishes/jollof-rice.jpg"],
   },
+  verification: GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : undefined,
+  robots: ALLOW_INDEXING
+    ? { index: true, follow: true }
+    : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
+    "@id": `${SITE_URL}/#restaurant`,
     name: RESTAURANT.name,
+    url: SITE_URL,
+    logo: `${SITE_URL}/assets/timeless-restaurant-logo.webp`,
+    image: `${SITE_URL}/images/dishes/jollof-rice.jpg`,
+    servesCuisine: ["Nigerian", "West African"],
+    currenciesAccepted: "NGN",
+    priceRange: "₦100 - ₦3,500",
+    acceptsReservations: true,
     telephone: RESTAURANT.phoneDisplay,
+    sameAs: [RESTAURANT.whatsappBaseUrl],
+    areaServed: {
+      "@type": "City",
+      name: "Osogbo",
+    },
     address: {
       "@type": "PostalAddress",
       streetAddress: "Monyashau Community, Jagun Onilo",
@@ -73,17 +139,42 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     openingHoursSpecification: [
       {
         "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Friday", "Saturday"],
-        opens: "08:00",
-        closes: "22:00",
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Thursday", "Sunday"],
-        opens: "10:00",
-        closes: "22:00",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "00:00",
+        closes: "23:59",
       },
     ],
+    hasMenu: {
+      "@type": "Menu",
+      name: "TIMELESS RESTAURANT Menu",
+      url: `${SITE_URL}/menu`,
+      hasMenuSection: MENU_CATEGORIES.map((category) => ({
+        "@type": "MenuSection",
+        name: category.name,
+        hasMenuItem: MENU_ITEMS.filter((item) => item.categoryId === category.id).map(
+          (item) => ({
+            "@type": "MenuItem",
+            name: item.name,
+            offers: {
+              "@type": "Offer",
+              price: item.priceNaira,
+              priceCurrency: "NGN",
+              availability: item.available
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+            },
+          })
+        ),
+      })),
+    },
   };
 
   return (
@@ -96,9 +187,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <CartProvider>
+          <SiteChrome>{children}</SiteChrome>
+        </CartProvider>
       </body>
     </html>
   );

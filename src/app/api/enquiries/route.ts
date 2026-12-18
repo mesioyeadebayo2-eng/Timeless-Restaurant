@@ -55,7 +55,7 @@ export async function POST(request: Request) {
         ok: false,
         emailSent: false,
         message:
-          "We could not deliver your enquiry by email right now. Please call +234 916 742 5158 directly.",
+          "We could not deliver your enquiry by email right now. Please use the call or WhatsApp button below.",
       },
       { status: 502 }
     );

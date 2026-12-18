@@ -12,8 +12,24 @@ export interface EnquiryInput {
   name: string;
   email: string;
   phone: string;
-  subject: string;
   message: string;
+}
+
+export interface CheckoutOrderItemInput {
+  itemId: string;
+  variationId?: string;
+  quantity: number;
+}
+
+export interface CheckoutInput {
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  fulfillmentType: "pickup" | "delivery";
+  deliveryAddress: string;
+  notes: string;
+  takeawayQuantity?: number;
+  items: CheckoutOrderItemInput[];
 }
 
 export type ValidationErrors<T extends string> = Partial<Record<T, string>>;
@@ -59,7 +75,7 @@ export function validateReservationInput(raw: Record<string, unknown>): {
   }
 
   if (!PHONE_REGEX.test(data.phone)) {
-    errors.phone = "Please enter a valid phone number (e.g. +234 916 742 5158).";
+    errors.phone = "Please enter a valid phone number (e.g. 0803 000 0000).";
   }
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
@@ -97,7 +113,6 @@ export function validateEnquiryInput(raw: Record<string, unknown>): {
     name: cleanText(raw.name),
     email: cleanText(raw.email),
     phone: cleanText(raw.phone),
-    subject: cleanText(raw.subject) || "General Enquiry",
     message: cleanText(raw.message),
   };
 
@@ -117,6 +132,90 @@ export function validateEnquiryInput(raw: Record<string, unknown>): {
 
   if (data.message.length < 10 || data.message.length > 2000) {
     errors.message = "Please enter a message between 10 and 2,000 characters.";
+  }
+
+  return {
+    valid: Object.keys(errors).length === 0,
+    data,
+    errors,
+  };
+}
+
+export function validateCheckoutInput(raw: Record<string, unknown>): {
+  valid: boolean;
+  data: CheckoutInput;
+  errors: ValidationErrors<keyof CheckoutInput>;
+} {
+  const rawItems = Array.isArray(raw.items) ? raw.items : [];
+  const items: CheckoutOrderItemInput[] = rawItems
+    .filter(
+      (entry): entry is Record<string, unknown> =>
+        Boolean(entry && typeof entry === "object")
+    )
+    .map((entry) => {
+      const variationId = cleanText(entry.variationId);
+      return {
+        itemId: cleanText(entry.itemId),
+        ...(variationId ? { variationId } : {}),
+        quantity: Number(entry.quantity),
+      };
+    })
+    .filter(
+      (entry) =>
+        entry.itemId.length > 0 &&
+        Number.isInteger(entry.quantity) &&
+        entry.quantity >= 1 &&
+        entry.quantity <= 50
+    );
+
+  const fulfillmentType =
+    raw.fulfillmentType === "delivery" ? "delivery" : "pickup";
+
+  const rawTakeawayQty = Number(raw.takeawayQuantity);
+  const takeawayQuantity =
+    raw.takeawayQuantity !== undefined &&
+    Number.isInteger(rawTakeawayQty) &&
+    rawTakeawayQty >= 0 &&
+    rawTakeawayQty <= 50
+      ? rawTakeawayQty
+      : undefined;
+
+  const data: CheckoutInput = {
+    customerName: cleanText(raw.customerName),
+    customerPhone: cleanText(raw.customerPhone),
+    customerEmail: cleanText(raw.customerEmail),
+    fulfillmentType,
+    deliveryAddress: cleanText(raw.deliveryAddress),
+    notes: cleanText(raw.notes),
+    ...(takeawayQuantity !== undefined ? { takeawayQuantity } : {}),
+    items,
+  };
+
+  const errors: ValidationErrors<keyof CheckoutInput> = {};
+
+  if (data.customerName.length < 2 || data.customerName.length > 100) {
+    errors.customerName = "Please enter your full name (2–100 characters).";
+  }
+
+  if (!PHONE_REGEX.test(data.customerPhone)) {
+    errors.customerPhone = "Please enter a valid phone number.";
+  }
+
+  if (data.customerEmail && !EMAIL_REGEX.test(data.customerEmail)) {
+    errors.customerEmail = "Please enter a valid email address or leave blank.";
+  }
+
+  if (data.fulfillmentType === "delivery" && data.deliveryAddress.length < 5) {
+    errors.deliveryAddress =
+      "Please enter a delivery address in Osogbo (at least 5 characters).";
+  }
+
+  if (data.items.length === 0) {
+    errors.items = "Your cart is empty. Add at least one meal before checking out.";
+  }
+
+  if (data.notes.length > 1000) {
+    errors.notes = "Order notes must be under 1,000 characters.";
   }
 
   return {

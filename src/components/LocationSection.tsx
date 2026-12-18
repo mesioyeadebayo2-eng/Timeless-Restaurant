@@ -1,15 +1,13 @@
-import Link from "next/link";
 import { RESTAURANT } from "@/data/restaurant";
-import { SocialLinksBar } from "./SocialLinksBar";
 
 export function LocationSection() {
   return (
     <section
       aria-labelledby="find-us-heading"
-      className="bg-[#010200] py-20 sm:py-28"
+      className="border-t border-white/10 bg-[#010200] py-20 sm:py-28"
     >
       <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:px-10">
-        <div className="lg:col-span-5 space-y-8">
+        <div className="space-y-8 lg:col-span-5">
           <div>
             <p className="eyebrow mb-3">Location &amp; Hours</p>
             <h2
@@ -35,19 +33,7 @@ export function LocationSection() {
             </dl>
           </div>
 
-          <div className="space-y-3 text-sm">
-            <p className="text-[#c7c7c7]">
-              Phone:{" "}
-              <a
-                href={RESTAURANT.phoneHref}
-                className="font-medium text-white underline decoration-[#a40b07] underline-offset-4 hover:text-[#f4161c]"
-              >
-                {RESTAURANT.phoneDisplay}
-              </a>
-            </p>
-            <p className="text-[#c7c7c7]">{RESTAURANT.deliveryPlatformNote}</p>
-          </div>
-
+          {/* All phone & WhatsApp contact options strictly embedded in buttons */}
           <div className="flex flex-wrap gap-3">
             <a
               href={RESTAURANT.googleMapsUrl}
@@ -58,24 +44,19 @@ export function LocationSection() {
               Get directions ↗
             </a>
             <a
-              href={RESTAURANT.whatsappHref}
+              href={RESTAURANT.whatsappEnquiryHref}
               target="_blank"
               rel="noopener noreferrer"
+              className="inline-flex items-center justify-center border border-white/20 bg-[#090808] px-5 py-3 text-sm font-medium text-[#f8f2f2] transition-colors hover:border-[#f4161c]"
+            >
+              General Enquiry ↗
+            </a>
+            <a
+              href={RESTAURANT.phoneHref}
               className="inline-flex items-center justify-center border border-white/20 bg-[#090808] px-5 py-3 text-sm font-medium text-[#f8f2f2] transition-colors hover:border-white/50"
             >
-              WhatsApp us
+              Call Us
             </a>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center border border-white/15 px-5 py-3 text-sm text-[#c7c7c7] transition-colors hover:border-white/40 hover:text-white"
-            >
-              Send an enquiry
-            </Link>
-          </div>
-
-          <div className="pt-2">
-            <p className="eyebrow mb-3">Social Media</p>
-            <SocialLinksBar />
           </div>
         </div>
 

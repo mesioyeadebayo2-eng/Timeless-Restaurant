@@ -1,0 +1,32 @@
+{
+  "id": "/admin",
+  "name": "TIMELESS RESTAURANT Admin",
+  "short_name": "Timeless Admin",
+  "description": "Standalone owner operations portal for incoming orders, availability, and pricing.",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#010200",
+  "theme_color": "#010200",
+  "icons": [
+    {
+      "src": "/admin-icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/admin-icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/admin-icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
